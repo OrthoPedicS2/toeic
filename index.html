@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>초급토익 예문학습 & 퀴즈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="quiz_data.js"></script>
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">✍️</span>
+          <h2>TOEIC Quiz</h2>
+        </div>
+      </div>
+      <nav class="sidebar-menu">
+        <button class="menu-item active" data-tab="dashboard">
+          <span class="icon">📊</span> 대시보드
+        </button>
+        <button class="menu-item" data-tab="study">
+          <span class="icon">📖</span> 예문 학습
+        </button>
+        <button class="menu-item" data-tab="quiz">
+          <span class="icon">🧩</span> 퀴즈 풀기
+        </button>
+        <button class="menu-item" data-tab="notes">
+          <span class="icon">📓</span> 오답노트 <span class="badge" id="incorrect-badge">0</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="theme-toggle">
+          <span class="mode-label">테마 변경</span>
+          <button id="theme-btn" class="toggle-btn">🌙</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header / Stats Overview -->
+      <header class="top-header">
+        <h1 id="page-title">대시보드</h1>
+        <div class="user-stats">
+          <div class="stat-mini">
+            <span class="lbl">학습 진행도</span>
+            <span class="val" id="header-progress">0%</span>
+          </div>
+          <div class="stat-mini">
+            <span class="lbl">퀴즈 정답률</span>
+            <span class="val" id="header-accuracy">0%</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-body">
+        
+        <!-- ================= DASHBOARD TAB ================= -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="dashboard-grid">
+            <!-- Stats Cards -->
+            <div class="card glass stat-card">
+              <div class="stat-header">
+                <h3>전체 학습 예문</h3>
+                <span class="icon-circle bg-blue">📚</span>
+              </div>
+              <div class="stat-value" id="total-sentences-val">0</div>
+              <div class="stat-desc">PDF에서 파싱된 총 예문 수</div>
+            </div>
+            
+            <div class="card glass stat-card">
+              <div class="stat-header">
+                <h3>학습 완료</h3>
+                <span class="icon-circle bg-green">✅</span>
+              </div>
+              <div class="stat-value" id="study-progress-val">0 / 0</div>
+              <div class="stat-desc">체크한 예문 비율: <span id="study-percent">0%</span></div>
+            </div>
+
+            <div class="card glass stat-card">
+              <div class="stat-header">
+                <h3>틀린 단어 수</h3>
+                <span class="icon-circle bg-red">❌</span>
+              </div>
+              <div class="stat-value" id="incorrect-words-val">0</div>
+              <div class="stat-desc">현재 오답노트에 등록된 개수</div>
+            </div>
+          </div>
+
+          <div class="section-container">
+            <h2 class="section-title">학습 카테고리 바로가기</h2>
+            <div class="categories-grid" id="dashboard-categories">
+              <!-- Dynamically populated categories -->
+            </div>
+          </div>
+          
+          <div class="section-container action-section">
+            <div class="card glass cta-card">
+              <div class="cta-content">
+                <h2>오늘의 예문 퀴즈에 도전하세요!</h2>
+                <p>PDF 예문의 밑줄 단어들을 바탕으로 4지선다형 문제가 출제됩니다. 문제를 풀며 문맥 속에서 어휘력을 테스트하세요.</p>
+                <button class="btn btn-primary" onclick="switchTab('quiz')">퀴즈 시작하기 🚀</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STUDY TAB ================= -->
+        <section id="tab-study" class="tab-panel">
+          <div class="study-layout">
+            <div class="study-sidebar card glass">
+              <h3>카테고리 선택</h3>
+              <div class="filter-group">
+                <label for="study-category-select">소주제</label>
+                <select id="study-category-select" class="form-select">
+                  <option value="all">전체 예문</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+              <div class="sentence-list" id="study-sentence-list">
+                <!-- List of sentences for quick navigation -->
+              </div>
+            </div>
+            
+            <div class="study-main">
+              <div class="card glass sentence-card" id="sentence-card">
+                <div class="card-header">
+                  <span class="tag" id="study-tag-category">카테고리</span>
+                  <span class="page-num" id="study-tag-page">Page 0</span>
+                </div>
+                
+                <div class="card-body">
+                  <!-- English sentence -->
+                  <div class="english-container">
+                    <p id="study-english-text" class="english-text">
+                      English sentence goes here with <span class="highlight">highlighted</span> words.
+                    </p>
+                  </div>
+                  
+                  <!-- Interactive Flip Card for Korean Translation -->
+                  <div class="flip-container" id="study-flip-card">
+                    <div class="flipper">
+                      <div class="front">
+                        <span class="click-hint">🖱️ 클릭하여 해석 보기</span>
+                      </div>
+                      <div class="back">
+                        <p id="study-korean-text" class="korean-text">한국어 뜻이 표시되는 영역</p>
+                        <div class="word-meanings" id="study-word-meanings">
+                          <!-- Underlined word details -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card-footer">
+                  <button class="btn btn-secondary" id="study-prev-btn">이전 예문</button>
+                  <div class="center-actions">
+                    <label class="checkbox-container">
+                      <input type="checkbox" id="study-done-check">
+                      <span class="checkmark"></span>
+                      학습 완료
+                    </label>
+                  </div>
+                  <button class="btn btn-primary" id="study-next-btn">다음 예문</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= QUIZ TAB ================= -->
+        <section id="tab-quiz" class="tab-panel">
+          <!-- Quiz Settings Screen -->
+          <div id="quiz-setup" class="card glass quiz-setup-card">
+            <h2>🧩 퀴즈 설정</h2>
+            <p>풀고 싶은 문제의 범위를 설정해주세요.</p>
+            
+            <div class="form-group">
+              <label>출제 범위 선택</label>
+              <div class="radio-group">
+                <label class="radio-container">
+                  <input type="radio" name="quiz-range" value="all" checked>
+                  <span class="radio-mark"></span>
+                  전체 예문 (184개)
+                </label>
+                <label class="radio-container">
+                  <input type="radio" name="quiz-range" value="category">
+                  <span class="radio-mark"></span>
+                  특정 카테고리 선택
+                </label>
+                <label class="radio-container" id="quiz-range-incorrect-label">
+                  <input type="radio" name="quiz-range" value="incorrect">
+                  <span class="radio-mark"></span>
+                  오답노트 문제 풀기 (<span id="quiz-incorrect-count">0</span>개)
+                </label>
+              </div>
+            </div>
+            
+            <div class="form-group" id="quiz-category-select-group" style="display: none;">
+              <label for="quiz-category-select">카테고리 선택</label>
+              <select id="quiz-category-select" class="form-select">
+                <!-- Categories will be loaded here -->
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="quiz-count-select">문제 수</label>
+              <select id="quiz-count-select" class="form-select">
+                <option value="10">10 문제</option>
+                <option value="20">20 문제</option>
+                <option value="50">50 문제</option>
+                <option value="all">해당 범위 전체</option>
+              </select>
+            </div>
+            
+            <button class="btn btn-primary btn-large" id="start-quiz-btn">퀴즈 시작 🚀</button>
+          </div>
+
+          <!-- Active Quiz Screen -->
+          <div id="quiz-active" class="quiz-container" style="display: none;">
+            <div class="quiz-header card glass">
+              <div class="quiz-meta">
+                <span class="tag" id="quiz-tag-category">Category</span>
+                <span class="page-num" id="quiz-tag-page">Page 1</span>
+              </div>
+              <div class="quiz-progress-wrapper">
+                <div class="quiz-progress-text"><span id="quiz-current-idx">1</span> / <span id="quiz-total-count">10</span></div>
+                <div class="progress-bar-container">
+                  <div class="progress-bar-fill" id="quiz-progress-bar" style="width: 10%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- The Question Card -->
+            <div class="card glass question-card">
+              <div class="question-text-wrapper">
+                <!-- Meaning/translation is hidden here. ONLY the english sentence with blank -->
+                <p id="quiz-english-text" class="english-text">
+                  Please submit your <span class="blank">[ _____ ]</span> report with all receipts attached.
+                </p>
+              </div>
+            </div>
+
+            <!-- Choices Grid (4-choices) -->
+            <div class="choices-grid" id="quiz-choices-container">
+              <button class="choice-btn">Option A</button>
+              <button class="choice-btn">Option B</button>
+              <button class="choice-btn">Option C</button>
+              <button class="choice-btn">Option D</button>
+            </div>
+
+            <!-- Commentary Panel (Shows up after answering) -->
+            <div class="card glass commentary-panel" id="quiz-commentary" style="display: none;">
+              <div class="result-indicator" id="quiz-result-indicator">
+                <span id="quiz-result-icon">✅</span>
+                <h3 id="quiz-result-title">정답입니다!</h3>
+              </div>
+              <div class="commentary-content">
+                <div class="full-sentence">
+                  <strong>전체 예문:</strong>
+                  <p id="quiz-full-english"></p>
+                </div>
+                <div class="translation">
+                  <strong>한국어 해석 (해설):</strong>
+                  <p id="quiz-full-korean" class="korean-text"></p>
+                </div>
+              </div>
+              <div class="commentary-actions">
+                <button class="btn btn-primary btn-large" id="quiz-next-btn">다음 문제 ➡️</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz Summary Screen -->
+          <div id="quiz-summary" class="card glass quiz-summary-card" style="display: none;">
+            <div class="summary-header">
+              <span class="trophy">🏆</span>
+              <h2>퀴즈 종료!</h2>
+              <p>수고하셨습니다. 학습 결과를 확인해보세요.</p>
+            </div>
+            
+            <div class="summary-stats">
+              <div class="summary-stat-box">
+                <span class="lbl">정답 수</span>
+                <span class="val text-green" id="summary-correct">8</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="lbl">오답 수</span>
+                <span class="val text-red" id="summary-incorrect">2</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="lbl">정답률</span>
+                <span class="val text-blue" id="summary-accuracy">80%</span>
+              </div>
+            </div>
+            
+            <div class="summary-actions">
+              <button class="btn btn-primary" onclick="switchTab('notes')">📓 오답노트 보러가기</button>
+              <button class="btn btn-secondary" id="quiz-retry-btn">다시 풀기 🔄</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= INCORRECT NOTE TAB ================= -->
+        <section id="tab-notes" class="tab-panel">
+          <div class="notes-header-bar">
+            <h2>📓 나만의 오답노트</h2>
+            <div class="notes-actions">
+              <button class="btn btn-primary" id="btn-quiz-incorrect" style="display: none;">
+                ❌ 이 오답들만 다시 풀기
+              </button>
+              <button class="btn btn-secondary" id="btn-clear-incorrect">
+                🧹 오답노트 비우기
+              </button>
+            </div>
+          </div>
+          
+          <div id="notes-empty-state" class="card glass empty-state">
+            <span class="empty-icon">🎉</span>
+            <h3>오답노트가 비어있습니다!</h3>
+            <p>퀴즈를 풀면서 틀린 문제가 있으면 자동으로 여기에 기록됩니다.</p>
+            <button class="btn btn-primary" onclick="switchTab('quiz')">퀴즈 풀러 가기 🧩</button>
+          </div>
+          
+          <div class="notes-list" id="incorrect-notes-container">
+            <!-- Incorrect questions dynamically populated -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
